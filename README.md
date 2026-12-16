@@ -93,6 +93,31 @@ streamlit run dashboard.py
 
 Open your browser at `http://localhost:8501`
 
+## ☁️ Deploy the API on Vercel
+
+The Vercel deployment exposes the analysis as a FastAPI service. Vercel uses
+`main:app` as its Python entrypoint; interactive API documentation is available
+at `/docs`.
+
+For local API development:
+
+```bash
+uvicorn main:app --reload
+```
+
+Request a backtest with `GET /api/backtest`. Optional query parameters:
+
+| Parameter | Values | Default |
+|-----------|--------|---------|
+| `pair` | `EURUSD=X`, `GBPUSD=X`, `USDJPY=X`, `AUDUSD=X` | `EURUSD=X` |
+| `method` | `hmm`, `kmeans` | `hmm` |
+| `interval` | `1h`, `1d` | `1h` |
+
+For example: `/api/backtest?pair=GBPUSD%3DX&method=kmeans&interval=1d`.
+The response contains the aggregate metrics, per-regime statistics, and the
+most recent 500 chart data points. The existing Streamlit dashboard remains
+available locally with `streamlit run dashboard.py`.
+
 ### Run backtest only (no browser needed)
 ```bash
 python backtest.py

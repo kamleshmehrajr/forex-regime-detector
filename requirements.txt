@@ -5,3 +5,5 @@ hmmlearn>=0.3.0
 scikit-learn>=1.4.0
 streamlit>=1.35.0
 plotly>=5.22.0
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
