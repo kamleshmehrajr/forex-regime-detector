@@ -144,11 +144,17 @@ forex-regime-detector/
 
 ## 🖥️ Dashboard Features
 
+- Upload your own CSV or fetch a supported forex pair from Yahoo Finance
+- Interactive controls for pair, timeframe, history, and model (HMM/KMeans)
 - Price chart coloured by regime (🟢 trending · 🔵 ranging · 🔴 volatile)
-- Equity curve vs buy-and-hold baseline
-- Per-regime Sharpe, drawdown, win rate breakdown table
-- Regime distribution pie chart
-- Sidebar to switch pair, model (HMM/KMeans), and timeframe
+- Strategy equity curve compared with buy-and-hold, plus drawdown analysis
+- Per-regime performance table, regime distribution, and recent signals
+- Download an OHLC CSV template and export analyzed data
+
+CSV uploads need a `Date`, `Datetime`, or `Timestamp` column and `Open`,
+`High`, `Low`, and `Close` columns. `Volume` is optional. The dashboard cleans
+invalid bars and requires at least 60 valid rows. For uploaded data, select the
+hourly or daily bar frequency used to annualize the Sharpe ratio.
 
 ---
 

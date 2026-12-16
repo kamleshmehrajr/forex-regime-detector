@@ -63,11 +63,7 @@ class RegimeDetector:
         df["regime_raw"] = self.predict(df)
 
         mean_atr = df.groupby("regime_raw")["atr"].mean().sort_values()
-        rank_map = {
-            mean_atr.index[0]: 0,  # lowest ATR  → ranging
-            mean_atr.index[1]: 1,  # middle ATR  → trending
-            mean_atr.index[2]: 2,  # highest ATR → volatile
-        }
+        rank_map = {state: rank for rank, state in enumerate(mean_atr.index)}
         df["regime"]       = df["regime_raw"].map(rank_map)
         df["regime_label"] = df["regime"].map(REGIME_NAMES)
         return df

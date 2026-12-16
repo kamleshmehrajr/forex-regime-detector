@@ -10,7 +10,10 @@ SPREAD = 0.0002   # 2 pips (typical EURUSD spread)
 ANNUAL = 252 * 24  # hourly bars per year
 
 
-def run_backtest(df: pd.DataFrame) -> dict:
+def run_backtest(df: pd.DataFrame, annualization: int = ANNUAL) -> dict:
+    if annualization < 1:
+        raise ValueError("annualization must be a positive number of bars per year")
+
     df = df.copy()
 
     # Strategy return = lagged signal * position size * price return − spread on entry/exit
@@ -26,7 +29,7 @@ def run_backtest(df: pd.DataFrame) -> dict:
     # Core metrics
     mean_r  = df["ret_strategy"].mean()
     std_r   = df["ret_strategy"].std()
-    sharpe  = (mean_r / std_r) * np.sqrt(ANNUAL) if std_r > 0 else 0
+    sharpe  = (mean_r / std_r) * np.sqrt(annualization) if std_r > 0 else 0
 
     roll_max     = equity.cummax()
     drawdown     = (equity - roll_max) / roll_max
@@ -41,7 +44,9 @@ def run_backtest(df: pd.DataFrame) -> dict:
         .agg(
             total_return = "sum",
             win_rate     = lambda x: (x > 0).mean(),
-            sharpe       = lambda x: (x.mean() / x.std() * np.sqrt(ANNUAL)) if x.std() > 0 else 0,
+            sharpe       = lambda x: (
+                x.mean() / x.std() * np.sqrt(annualization) if x.std() > 0 else 0
+            ),
             n_bars       = "count"
         )
         .round(4)

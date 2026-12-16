@@ -5,7 +5,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Query
 
 from backtest import run_backtest
-from data_ingestion import PAIRS, fetch_ohlcv
+from data_ingestion import PAIRS, fetch_ohlcv, normalize_ohlc_data
 from features import compute_features
 from regime_model import RegimeDetector
 from strategy import generate_signals
@@ -43,6 +43,10 @@ def backtest(
             status_code=502,
             detail=f"No market data was returned for {pair}.",
         )
+    try:
+        df = normalize_ohlc_data(df)
+    except ValueError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
 
     df = compute_features(df)
     if df.empty:
@@ -55,7 +59,8 @@ def backtest(
     detector.fit(df)
     df = detector.label_regimes(df)
     df = generate_signals(df)
-    results = run_backtest(df)
+    annualization = 252 * 24 if interval == "1h" else 252
+    results = run_backtest(df, annualization=annualization)
 
     series = df.join(results["equity_curve"].rename("equity")).tail(500)
 
